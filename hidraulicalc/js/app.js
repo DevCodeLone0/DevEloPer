@@ -29,7 +29,7 @@ class App {
 
   setupEventListeners() {
     eventBus.on('calculate', (data) => this.handleCalculate(data));
-    eventBus.on('toggle-history', () => this.toggleHistory());
+    document.addEventListener('toggle-history', () => this.toggleHistory());
   }
 
   handleCalculate({ type, dimensions }) {
