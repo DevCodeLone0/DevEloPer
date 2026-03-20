@@ -224,8 +224,26 @@ class HistoryPanel extends HTMLElement {
     this.shadowRoot.getElementById('confirm-cancel').addEventListener('click', () => this.hideConfirm());
     this.shadowRoot.getElementById('confirm-ok').addEventListener('click', () => this.handleClearAll());
 
+    this.shadowRoot.addEventListener('click', (e) => this.handleDelegatedClick(e));
+
     eventBus.on('history-updated', () => this.render());
     eventBus.on('show-history', () => this.show());
+  }
+
+  handleDelegatedClick(e) {
+    const repeatBtn = e.target.closest('.action-btn.repeat');
+    if (repeatBtn) {
+      e.stopPropagation();
+      this.handleRepeat(repeatBtn.dataset.id);
+      return;
+    }
+
+    const deleteBtn = e.target.closest('.action-btn.delete');
+    if (deleteBtn) {
+      e.stopPropagation();
+      this.handleDelete(deleteBtn.dataset.id);
+      return;
+    }
   }
 
   show() {
@@ -264,7 +282,6 @@ class HistoryPanel extends HTMLElement {
 
     footer.style.display = 'block';
     list.innerHTML = history.map(item => this.renderItem(item)).join('');
-    this.attachItemListeners();
   }
 
   renderItem(item) {
@@ -300,15 +317,6 @@ class HistoryPanel extends HTMLElement {
         </div>
       </div>
     `;
-  }
-
-  attachItemListeners() {
-    this.shadowRoot.querySelectorAll('.action-btn.repeat').forEach(btn => {
-      btn.addEventListener('click', () => this.handleRepeat(btn.dataset.id));
-    });
-    this.shadowRoot.querySelectorAll('.action-btn.delete').forEach(btn => {
-      btn.addEventListener('click', () => this.handleDelete(btn.dataset.id));
-    });
   }
 
   handleRepeat(id) {
