@@ -326,27 +326,14 @@ class IntegralCalculator extends HTMLElement {
         return [lowerBound - pad, upperBound + pad];
       }
 
-      const samplePoints = [-10, -5, -2, -1, 0, 1, 2, 5, 10];
-      let minY = Infinity;
-      let maxY = -Infinity;
-
-      for (const x of samplePoints) {
-        try {
-          const val = Number(nerdamer(expression).evaluate({ [variable]: x }).text());
-          if (isFinite(val)) {
-            minY = Math.min(minY, val);
-            maxY = Math.max(maxY, val);
-          }
-        } catch {
-          // skip unparseable points
-        }
-      }
-
-      if (!isFinite(minY) || !isFinite(maxY)) {
-        return [-10, 10];
-      }
-
-      const range = Math.max(maxY - minY, 1);
+      // Para integrales indefinidas, usar un dominio fijo predefinido
+      // Esto evita problemas con funciones que crecen infinitamente
+      return [-10, 10];
+    } catch (err) {
+      // En caso de error, devolver dominio por defecto
+      return [-10, 10];
+    }
+  }
       return [minY - range * 0.2, maxY + range * 0.2];
     } catch {
       return [-10, 10];

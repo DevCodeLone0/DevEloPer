@@ -9,14 +9,17 @@ app-header {
   left: 0;
   right: 0;
   z-index: 100;
+  width: 100%;
 }
 
 /* Main content area */
 main {
-  padding-top: 90px;
+  padding-top: 120px;
   padding-bottom: 2rem;
   max-width: 600px;
   margin: 0 auto;
+  width: 100%;
+  min-height: calc(100vh - 120px);
 }
 
 /* Navigation */
@@ -27,10 +30,13 @@ main {
   padding: 12px 20px;
   background: var(--bg-secondary, #f3f4f6);
   border-bottom: 1px solid var(--border-color, #e5e7eb);
-  position: sticky;
+  position: fixed;
   top: 64px;
+  left: 0;
+  right: 0;
   z-index: 99;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  width: 100%;
   gap: 10px;
 }
 
