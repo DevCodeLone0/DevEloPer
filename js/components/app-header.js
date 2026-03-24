@@ -86,17 +86,45 @@ class AppHeader extends HTMLElement {
     this.attachShadow({ mode: 'open' });
     this.shadowRoot.appendChild(template.content.cloneNode(true));
     this.isDark = false;
+    this._boundToggleTheme = null;
+    this._boundToggleHistory = null;
   }
 
   connectedCallback() {
-    this.shadowRoot.getElementById('theme-toggle').addEventListener('click', () => this.toggleTheme());
-    this.shadowRoot.getElementById('history-toggle').addEventListener('click', () => this.toggleHistory());
+    // Cargar theme desde localStorage
+    const savedTheme = localStorage.getItem('hidraulicalc-theme');
+    if (savedTheme === 'dark') {
+      this.isDark = true;
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+
+    // Guardar referencias para cleanup
+    this._boundToggleTheme = () => this.toggleTheme();
+    this._boundToggleHistory = () => this.toggleHistory();
+
+    this.shadowRoot.getElementById('theme-toggle').addEventListener('click', this._boundToggleTheme);
+    this.shadowRoot.getElementById('history-toggle').addEventListener('click', this._boundToggleHistory);
+  }
+
+  disconnectedCallback() {
+    // Limpiar event listeners
+    const themeToggle = this.shadowRoot.getElementById('theme-toggle');
+    const historyToggle = this.shadowRoot.getElementById('history-toggle');
+    
+    if (themeToggle && this._boundToggleTheme) {
+      themeToggle.removeEventListener('click', this._boundToggleTheme);
+    }
+    if (historyToggle && this._boundToggleHistory) {
+      historyToggle.removeEventListener('click', this._boundToggleHistory);
+    }
   }
 
   toggleTheme() {
     this.isDark = !this.isDark;
     document.documentElement.setAttribute('data-theme', this.isDark ? 'dark' : 'light');
     this.shadowRoot.getElementById('theme-toggle').textContent = this.isDark ? '☀️' : '🌙';
+    // Persistir preference en localStorage
+    localStorage.setItem('hidraulicalc-theme', this.isDark ? 'dark' : 'light');
   }
 
   toggleHistory() {

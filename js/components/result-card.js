@@ -110,11 +110,26 @@ class ResultCard extends HTMLElement {
   }
 
   connectedCallback() {
+    // Guardar referencia para cleanup
+    this._boundSetUnit = (btn) => this.setUnit(btn.dataset.unit);
+    this._boundShowResult = (data) => this.showResult(data);
+
     this.shadowRoot.querySelectorAll('.unit-btn').forEach(btn => {
-      btn.addEventListener('click', () => this.setUnit(btn.dataset.unit));
+      btn.addEventListener('click', this._boundSetUnit);
     });
 
-    eventBus.on('calculation-complete', (data) => this.showResult(data));
+    eventBus.on('calculation-complete', this._boundShowResult);
+  }
+
+  disconnectedCallback() {
+    // Limpiar event listeners de botones
+    this.shadowRoot.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.removeEventListener('click', this._boundSetUnit);
+    });
+    // Limpiar event bus listener
+    if (this._boundShowResult) {
+      eventBus.off('calculation-complete', this._boundShowResult);
+    }
   }
 
   showResult(data) {

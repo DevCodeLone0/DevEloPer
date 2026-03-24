@@ -226,16 +226,47 @@ class HistoryPanel extends HTMLElement {
   }
 
   connectedCallback() {
-    this.shadowRoot.getElementById('overlay').addEventListener('click', () => this.hide());
-    this.shadowRoot.getElementById('close-btn').addEventListener('click', () => this.hide());
-    this.shadowRoot.getElementById('clear-btn').addEventListener('click', () => this.showConfirm());
-    this.shadowRoot.getElementById('confirm-cancel').addEventListener('click', () => this.hideConfirm());
-    this.shadowRoot.getElementById('confirm-ok').addEventListener('click', () => this.handleClearAll());
+    // Guardar referencias para cleanup
+    this._boundHide = () => this.hide();
+    this._boundShowConfirm = () => this.showConfirm();
+    this._boundHideConfirm = () => this.hideConfirm();
+    this._boundHandleClearAll = () => this.handleClearAll();
+    this._boundHandleDelegatedClick = (e) => this.handleDelegatedClick(e);
+    this._boundRender = () => this.render();
+    this._boundShow = () => this.show();
 
-    this.shadowRoot.addEventListener('click', (e) => this.handleDelegatedClick(e));
+    this.shadowRoot.getElementById('overlay').addEventListener('click', this._boundHide);
+    this.shadowRoot.getElementById('close-btn').addEventListener('click', this._boundHide);
+    this.shadowRoot.getElementById('clear-btn').addEventListener('click', this._boundShowConfirm);
+    this.shadowRoot.getElementById('confirm-cancel').addEventListener('click', this._boundHideConfirm);
+    this.shadowRoot.getElementById('confirm-ok').addEventListener('click', this._boundHandleClearAll);
 
-    eventBus.on('history-updated', () => this.render());
-    eventBus.on('show-history', () => this.show());
+    this.shadowRoot.addEventListener('click', this._boundHandleDelegatedClick);
+
+    eventBus.on('history-updated', this._boundRender);
+    eventBus.on('show-history', this._boundShow);
+  }
+
+  disconnectedCallback() {
+    // Limpiar listeners del shadow DOM
+    const overlay = this.shadowRoot.getElementById('overlay');
+    const closeBtn = this.shadowRoot.getElementById('close-btn');
+    const clearBtn = this.shadowRoot.getElementById('clear-btn');
+    const confirmCancel = this.shadowRoot.getElementById('confirm-cancel');
+    const confirmOk = this.shadowRoot.getElementById('confirm-ok');
+
+    if (overlay) overlay.removeEventListener('click', this._boundHide);
+    if (closeBtn) closeBtn.removeEventListener('click', this._boundHide);
+    if (clearBtn) clearBtn.removeEventListener('click', this._boundShowConfirm);
+    if (confirmCancel) confirmCancel.removeEventListener('click', this._boundHideConfirm);
+    if (confirmOk) confirmOk.removeEventListener('click', this._boundHandleClearAll);
+
+    // Limpiar delegated listener
+    this.shadowRoot.removeEventListener('click', this._boundHandleDelegatedClick);
+
+    // Limpiar event bus listeners
+    if (this._boundRender) eventBus.off('history-updated', this._boundRender);
+    if (this._boundShow) eventBus.off('show-history', this._boundShow);
   }
 
   handleDelegatedClick(e) {

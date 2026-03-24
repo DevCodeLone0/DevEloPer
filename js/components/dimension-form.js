@@ -122,19 +122,38 @@ class DimensionForm extends HTMLElement {
   }
 
   connectedCallback() {
-    this.renderDimensions();
-    this.shadowRoot.getElementById('calculate-btn').addEventListener('click', () => this.handleCalculate());
-    
-    eventBus.on('structure-changed', ({ type }) => {
+    // Guardar referencias para cleanup
+    this._boundHandleCalculate = () => this.handleCalculate();
+    this._boundStructureChanged = ({ type }) => {
       this.currentType = type;
       this.renderDimensions();
-    });
-
-    eventBus.on('load-calculation', (data) => {
+    };
+    this._boundLoadCalculation = (data) => {
       this.currentType = data.type;
       this.renderDimensions();
       this.fillValues(data.dimensions);
-    });
+    };
+
+    this.renderDimensions();
+    this.shadowRoot.getElementById('calculate-btn').addEventListener('click', this._boundHandleCalculate);
+    
+    eventBus.on('structure-changed', this._boundStructureChanged);
+    eventBus.on('load-calculation', this._boundLoadCalculation);
+  }
+
+  disconnectedCallback() {
+    // Limpiar event listener del botón
+    const calculateBtn = this.shadowRoot.getElementById('calculate-btn');
+    if (calculateBtn && this._boundHandleCalculate) {
+      calculateBtn.removeEventListener('click', this._boundHandleCalculate);
+    }
+    // Limpiar event listeners de eventBus
+    if (this._boundStructureChanged) {
+      eventBus.off('structure-changed', this._boundStructureChanged);
+    }
+    if (this._boundLoadCalculation) {
+      eventBus.off('load-calculation', this._boundLoadCalculation);
+    }
   }
 
   renderDimensions() {

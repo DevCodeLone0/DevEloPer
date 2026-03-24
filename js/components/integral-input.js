@@ -330,20 +330,61 @@ class IntegralInput extends HTMLElement {
     this._calculateBtn = this.shadowRoot.getElementById('calculate-btn');
     this._expressionError = this.shadowRoot.getElementById('expression-error');
 
-    this._segmentBtns.forEach(btn => {
-      btn.addEventListener('click', () => this._onTypeChange(btn.dataset.type));
-    });
-
-    this._calculateBtn.addEventListener('click', () => this._onCalculate());
-
-    this._validationTimeout = null;
-    this._expressionInput.addEventListener('input', () => {
+    // Guardar referencias para cleanup
+    this._boundOnTypeChange = (btn) => this._onTypeChange(btn.dataset.type);
+    this._boundOnCalculate = () => this._onCalculate();
+    this._boundOnInput = () => {
       this._clearError();
       clearTimeout(this._validationTimeout);
       const value = this._expressionInput.value.trim();
       if (value.length > 1) {
         this._validationTimeout = setTimeout(() => this._validatePreview(value), 500);
       }
+    };
+    this._boundOnKeydown = (e) => {
+      if (e.key === 'Enter') this._onCalculate();
+    };
+
+    this._segmentBtns.forEach(btn => {
+      btn.addEventListener('click', this._boundOnTypeChange);
+    });
+
+    this._calculateBtn.addEventListener('click', this._boundOnCalculate);
+
+    this._validationTimeout = null;
+    this._expressionInput.addEventListener('input', this._boundOnInput);
+    this._expressionInput.addEventListener('keydown', this._boundOnKeydown);
+
+    this._listenForThemeChanges();
+  }
+
+  disconnectedCallback() {
+    // Limpiar event listeners de segmento
+    if (this._segmentBtns) {
+      this._segmentBtns.forEach(btn => {
+        btn.removeEventListener('click', this._boundOnTypeChange);
+      });
+    }
+    // Limpiar event listener de cálculo
+    if (this._calculateBtn && this._boundOnCalculate) {
+      this._calculateBtn.removeEventListener('click', this._boundOnCalculate);
+    }
+    // Limpiar event listeners de input
+    if (this._expressionInput) {
+      this._expressionInput.removeEventListener('input', this._boundOnInput);
+      this._expressionInput.removeEventListener('keydown', this._boundOnKeydown);
+    }
+    // Limpiar MutationObserver
+    if (this._themeObserver) {
+      this._themeObserver.disconnect();
+      this._themeObserver = null;
+    }
+    // Limpiar setTimeout
+    if (this._validationTimeout) {
+      clearTimeout(this._validationTimeout);
+      this._validationTimeout = null;
+    }
+  }
     });
 
     // Allow Enter key to calculate
@@ -355,16 +396,29 @@ class IntegralInput extends HTMLElement {
   }
 
   _listenForThemeChanges() {
-    const observer = new MutationObserver(() => {
+    this._themeObserver = new MutationObserver(() => {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       this.setAttribute('data-theme', isDark ? 'dark' : 'light');
     });
-    observer.observe(document.documentElement, {
+    this._themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme']
     });
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     if (isDark) this.setAttribute('data-theme', 'dark');
+  }
+
+  disconnectedCallback() {
+    // Limpiar MutationObserver
+    if (this._themeObserver) {
+      this._themeObserver.disconnect();
+      this._themeObserver = null;
+    }
+    // Limpiar setTimeout
+    if (this._validationTimeout) {
+      clearTimeout(this._validationTimeout);
+      this._validationTimeout = null;
+    }
   }
 
   _onTypeChange(type) {

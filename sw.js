@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hidraulicalc-v5';
+const CACHE_NAME = 'hidraulicalc-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -45,6 +45,29 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   event.respondWith(
-    caches.match(event.request).then(response => response || fetch(event.request))
+    caches.match(event.request)
+      .then(response => {
+        // Si hay cache, retornarlo
+        if (response) {
+          return response;
+        }
+        // Si no hay cache, intentar de la red
+        return fetch(event.request)
+          .then(networkResponse => {
+            // Si la respuesta es válida, clonarla y guardarla en cache
+            if (networkResponse && networkResponse.status === 200) {
+              const responseClone = networkResponse.clone();
+              caches.open(CACHE_NAME)
+                .then(cache => {
+                  cache.put(event.request, responseClone);
+                });
+            }
+            return networkResponse;
+          })
+          .catch(() => {
+            // Si no hay network ni cache, retornar página offline
+            return caches.match('./index.html');
+          });
+      })
   );
 });
