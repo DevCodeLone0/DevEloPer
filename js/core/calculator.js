@@ -1,6 +1,34 @@
 import { PI, STRUCTURES, UNITS } from '../utils/constants.js';
 
 export function calculateVolume(type, dimensions, unit = UNITS.CUBIC_METERS.key) {
+  // Validar que dimensions sea un objeto
+  if (!dimensions || typeof dimensions !== 'object') {
+    throw new Error('Dimensiones inválidas: el objeto de dimensiones es requerido');
+  }
+
+  // Validar dimensiones según el tipo de estructura
+  if (type === STRUCTURES.CYLINDRICAL_RESERVOIR || type === STRUCTURES.VERTICAL_TANK) {
+    if (dimensions.radio === undefined || dimensions.altura === undefined) {
+      throw new Error('Dimensiones inválidas: radio y altura son requeridos');
+    }
+    if (typeof dimensions.radio !== 'number' || typeof dimensions.altura !== 'number') {
+      throw new Error('Dimensiones inválidas: radio y altura deben ser números');
+    }
+    if (dimensions.radio <= 0 || dimensions.altura <= 0) {
+      throw new Error('Dimensiones inválidas: radio y altura deben ser positivos');
+    }
+  } else if (type === STRUCTURES.RECTANGULAR_CHANNEL) {
+    if (dimensions.longitud === undefined || dimensions.ancho === undefined || dimensions.altura === undefined) {
+      throw new Error('Dimensiones inválidas: longitud, ancho y altura son requeridos');
+    }
+    if (typeof dimensions.longitud !== 'number' || typeof dimensions.ancho !== 'number' || typeof dimensions.altura !== 'number') {
+      throw new Error('Dimensiones inválidas: longitud, ancho y altura deben ser números');
+    }
+    if (dimensions.longitud <= 0 || dimensions.ancho <= 0 || dimensions.altura <= 0) {
+      throw new Error('Dimensiones inválidas: todas las dimensiones deben ser positivas');
+    }
+  }
+
   let volume;
 
   switch (type) {

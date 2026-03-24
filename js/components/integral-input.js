@@ -432,6 +432,11 @@ class IntegralInput extends HTMLElement {
         return null;
       }
 
+      if (lowerNum > upperNum) {
+        this._showError('El límite inferior debe ser menor o igual al superior.');
+        return null;
+      }
+
       return {
         expression,
         type: this._type,

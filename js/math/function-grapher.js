@@ -174,7 +174,6 @@ export class FunctionGrapher {
       }
       this._instance = window.functionPlot(options);
     } catch (err) {
-      console.error('[FunctionGrapher] Plot error:', err);
       this.clear();
     }
   }

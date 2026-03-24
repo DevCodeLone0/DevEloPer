@@ -209,10 +209,18 @@ class DimensionForm extends HTMLElement {
       numericValues[key] = parseFloat(value);
     });
 
-    eventBus.emit('calculate', {
-      type: this.currentType,
-      dimensions: numericValues
-    });
+    try {
+      eventBus.emit('calculate', {
+        type: this.currentType,
+        dimensions: numericValues
+      });
+    } catch (err) {
+      // Mostrar error genérico si falla el cálculo
+      const errorEl = this.shadowRoot.getElementById('error-radio') || this.shadowRoot.querySelector('.error-message');
+      if (errorEl) {
+        errorEl.textContent = 'Error al calcular. Verificá los valores.';
+      }
+    }
   }
 }
 

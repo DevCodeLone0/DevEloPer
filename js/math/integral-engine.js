@@ -94,17 +94,14 @@ export class IntegralEngine {
 
       // Verificar que nerdamer esté disponible
       if (typeof nerdamer !== 'function') {
-        console.error('[IntegralEngine] nerdamer no es función:', typeof nerdamer, nerdamer);
         return { ...fallback, result: 'Error: librería de cálculo no cargada' };
       }
 
       const cleanExpr = this._preprocess(expression);
-      console.log('[IntegralEngine] Processing:', { expression, cleanExpr, variable });
 
       // Usar nerdamer para integrar - formato: integrate(expr, variable)
       // La variable debe pasarse como string
       const integralExpr = 'integrate(' + cleanExpr + ',' + variable + ')';
-      console.log('[IntegralEngine] Calling nerdamer:', integralExpr);
       
       const integrated = nerdamer(integralExpr);
       const raw = this._cleanResult(integrated.text());
@@ -116,7 +113,6 @@ export class IntegralEngine {
         raw,
       };
     } catch (err) {
-      console.error('[IntegralEngine] Error:', err);
       return { ...fallback, result: `Error: ${err.message || err}` };
     }
   }
@@ -151,7 +147,6 @@ export class IntegralEngine {
 
       // Verificar que nerdamer esté disponible
       if (typeof nerdamer !== 'function') {
-        console.error('[IntegralEngine] nerdamer no es función:', typeof nerdamer);
         return { ...fallback, result: 'Error: librería de cálculo no cargada' };
       }
 
@@ -163,11 +158,9 @@ export class IntegralEngine {
       }
 
       const cleanExpr = this._preprocess(expression);
-      console.log('[IntegralEngine] Definite:', { expression, cleanExpr, variable, a: numA, b: numB });
 
       // Usar nerdamer para integral definida - formato: defint(expr, variable, a, b)
       const defintExpr = 'defint(' + cleanExpr + ',' + variable + ',' + numA + ',' + numB + ')';
-      console.log('[IntegralEngine] Calling nerdamer:', defintExpr);
       
       const result = nerdamer(defintExpr);
       const resultText = this._cleanResult(result.text());

@@ -217,6 +217,14 @@ class HistoryPanel extends HTMLElement {
     this.shadowRoot.appendChild(template.content.cloneNode(true));
   }
 
+  /** Sanitiza texto para prevenir XSS */
+  _escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    const div = document.createElement('div');
+    div.textContent = String(text);
+    return div.innerHTML;
+  }
+
   connectedCallback() {
     this.shadowRoot.getElementById('overlay').addEventListener('click', () => this.hide());
     this.shadowRoot.getElementById('close-btn').addEventListener('click', () => this.hide());
@@ -303,17 +311,25 @@ class HistoryPanel extends HTMLElement {
 
     const unit = item.unit === 'm3' ? 'm³' : 'ft³';
 
+    // Sanitizar todos los datos antes de insertar en HTML
+    const safeId = this._escapeHtml(item.id);
+    const safeName = this._escapeHtml(info?.name || 'Desconocido');
+    const safeDate = this._escapeHtml(formattedDate);
+    const safeDims = this._escapeHtml(dimensionsStr);
+    const safeResult = item.result?.toLocaleString('es-ES', { minimumFractionDigits: 2 }) || '0';
+    const safeUnit = this._escapeHtml(unit);
+
     return `
-      <div class="history-item" data-id="${item.id}">
+      <div class="history-item" data-id="${safeId}">
         <div class="history-header">
-          <span class="history-type">${info.name}</span>
-          <span class="history-date">${formattedDate}</span>
+          <span class="history-type">${safeName}</span>
+          <span class="history-date">${safeDate}</span>
         </div>
-        <div class="history-dimensions">${dimensionsStr}</div>
-        <div class="history-result">${item.result.toLocaleString('es-ES', { minimumFractionDigits: 2 })} ${unit}</div>
+        <div class="history-dimensions">${safeDims}</div>
+        <div class="history-result">${safeResult} ${safeUnit}</div>
         <div class="history-actions">
-          <button class="action-btn repeat" data-id="${item.id}">🔄 Repetir</button>
-          <button class="action-btn delete" data-id="${item.id}">🗑️</button>
+          <button class="action-btn repeat" data-id="${safeId}">🔄 Repetir</button>
+          <button class="action-btn delete" data-id="${safeId}">🗑️</button>
         </div>
       </div>
     `;

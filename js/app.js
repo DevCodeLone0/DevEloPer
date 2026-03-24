@@ -16,14 +16,12 @@ class App {
   init() {
     this.registerServiceWorker();
     this.setupEventListeners();
-    console.log('💧 Hidraulicalc initialized');
   }
 
   registerServiceWorker() {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js')
-        .then(reg => console.log('SW registered'))
-        .catch(err => console.log('SW registration failed:', err));
+        .catch(() => {}); // Silencioso - no bloquea la app
     }
   }
 

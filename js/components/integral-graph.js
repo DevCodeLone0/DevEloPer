@@ -229,7 +229,7 @@ class IntegralGraph extends HTMLElement {
           this._grapher.plot({ fn, lowerBound, upperBound, domain });
           this._container.classList.add('visible');
         } catch (err) {
-          console.error('[IntegralGraph] Plot error:', err);
+          // Error silencioso - la gráfica no se muestra pero no bloquea
         }
         setTimeout(() => {
           this._loadingOverlay.classList.add('hidden');
