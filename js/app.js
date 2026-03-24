@@ -21,7 +21,7 @@ class App {
 
   registerServiceWorker() {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js')
+      navigator.serviceWorker.register('./sw.js')
         .then(reg => console.log('SW registered'))
         .catch(err => console.log('SW registration failed:', err));
     }
@@ -30,6 +30,29 @@ class App {
   setupEventListeners() {
     eventBus.on('calculate', (data) => this.handleCalculate(data));
     document.addEventListener('toggle-history', () => this.toggleHistory());
+    this.setupNavigation();
+  }
+
+  setupNavigation() {
+    const navButtons = document.querySelectorAll('.nav-btn');
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const section = btn.dataset.section;
+
+        navButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(`${section}-section`);
+        if (target) {
+          target.classList.add('active');
+        }
+
+        if (section === 'calculus') {
+          window.dispatchEvent(new Event('resize'));
+        }
+      });
+    });
   }
 
   handleCalculate({ type, dimensions }) {

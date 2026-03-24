@@ -4,9 +4,23 @@
   "description": "PWA para cálculo de volumen de estructuras hidráulicas",
   "scripts": {
     "dev": "npx http-server -p 3000 -c-1",
-    "start": "npx http-server -p 3000 -c-1"
+    "start": "npx http-server -p 3000 -c-1",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
-  "keywords": ["hydraulic", "calculator", "pwa", "offline"],
+  "keywords": [
+    "hydraulic",
+    "calculator",
+    "pwa",
+    "offline"
+  ],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "function-plot": "^1.25.3",
+    "nerdamer-prime": "^1.4.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.1"
+  }
 }

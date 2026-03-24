@@ -1,0 +1,499 @@
+import eventBus from '../core/event-bus.js';
+
+const template = document.createElement('template');
+template.innerHTML = `
+  <style>
+    :host {
+      display: block;
+      --bg-primary: #ffffff;
+      --bg-secondary: #f3f4f6;
+      --bg-hover: #e5e7eb;
+      --border: #e2e8f0;
+      --text-primary: #1f2937;
+      --text-secondary: #64748b;
+      --text-tertiary: #94a3b8;
+      --accent-color: #4F46E5;
+      --accent-light: rgba(79, 70, 229, 0.1);
+      --danger: #ef4444;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    :host([data-theme="dark"]) {
+      --bg-primary: #1f2937;
+      --bg-secondary: #374151;
+      --bg-hover: #4b5563;
+      --border: #4b5563;
+      --text-primary: #f9fafb;
+      --text-secondary: #9ca3af;
+      --text-tertiary: #6b7280;
+    }
+
+    .container {
+      background: var(--bg-primary);
+      border-radius: 20px;
+      padding: 1.5rem;
+      margin: 0 1rem;
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-icon {
+      font-size: 1.25rem;
+    }
+
+    .header-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .segmented-control {
+      display: flex;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .segment-btn {
+      flex: 1;
+      padding: 0.625rem 1rem;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .segment-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .segment-btn.active {
+      background: var(--bg-primary);
+      color: var(--accent-color);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+
+    .input-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1.25rem;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+      font-family: 'Courier New', 'Fira Code', monospace;
+      letter-spacing: 0.02em;
+    }
+
+    .input-field::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .helper-text {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      margin-top: 0.125rem;
+    }
+
+    .helper-text code {
+      background: var(--bg-secondary);
+      padding: 0.125rem 0.375rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+
+    .bounds-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      overflow: hidden;
+      transition: max-height 0.3s ease, opacity 0.3s ease, margin 0.3s ease;
+      max-height: 120px;
+      opacity: 1;
+    }
+
+    .bounds-row.hidden {
+      max-height: 0;
+      opacity: 0;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .bound-input {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    .bound-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .bound-input:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .error-message {
+      font-size: 0.75rem;
+      color: var(--danger);
+      margin-top: 0.25rem;
+      min-height: 1rem;
+    }
+
+    .btn-calculate {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 1.125rem;
+      background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.125rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: inherit;
+      letter-spacing: 0.02em;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-calculate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-calculate:active {
+      transform: translateY(0);
+    }
+
+    .integral-symbol {
+      font-size: 1.25rem;
+      font-family: 'Times New Roman', serif;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        margin: 0 0.75rem;
+        padding: 1.25rem;
+      }
+
+      .segment-btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8125rem;
+      }
+
+      .input-field,
+      .bound-input {
+        padding: 0.75rem 0.875rem;
+        font-size: 0.9375rem;
+      }
+    }
+  </style>
+
+  <div class="container">
+    <div class="header">
+      <span class="header-icon">∫</span>
+      <span class="header-title">Calculadora de Integrales</span>
+    </div>
+
+    <div class="form-body">
+      <div class="segmented-control">
+        <button class="segment-btn active" data-type="indefinite">Indefinida</button>
+        <button class="segment-btn" data-type="definite">Definida</button>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label" for="expression-input">
+          <span class="integral-symbol">∫</span>
+          <span>f(x) dx</span>
+        </label>
+        <input
+          type="text"
+          class="input-field"
+          id="expression-input"
+          placeholder="Escribe tu función: x^2, 3x+1, sin(x), e^x, x*e^x..."
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <div class="helper-text">
+          ✍️ Escribí como quieras: <code>x²</code> <code>2x+1</code> <code>sen(x)</code> <code>cos(x)</code> <code>eˣ</code> <code>ln(x)</code> <code>x·e^x</code> <code>√(x)</code> <code>π</code>
+        </div>
+        <div class="error-message" id="expression-error"></div>
+      </div>
+
+      <div class="bounds-row hidden" id="bounds-row">
+        <div class="input-group">
+          <label class="input-label" for="lower-bound">
+            <span>Límite inferior (a)</span>
+          </label>
+          <input
+            type="number"
+            class="bound-input"
+            id="lower-bound"
+            placeholder="0"
+            step="any"
+          >
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="upper-bound">
+            <span>Límite superior (b)</span>
+          </label>
+          <input
+            type="number"
+            class="bound-input"
+            id="upper-bound"
+            placeholder="3"
+            step="any"
+          >
+        </div>
+      </div>
+
+      <button class="btn-calculate" id="calculate-btn">
+        <span>Calcular</span>
+        <span>∫</span>
+      </button>
+    </div>
+  </div>
+`;
+
+class IntegralInput extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+    this.shadowRoot.appendChild(template.content.cloneNode(true));
+    this._type = 'indefinite';
+    this._variable = 'x';
+  }
+
+  connectedCallback() {
+    this._segmentBtns = this.shadowRoot.querySelectorAll('.segment-btn');
+    this._boundsRow = this.shadowRoot.getElementById('bounds-row');
+    this._expressionInput = this.shadowRoot.getElementById('expression-input');
+    this._lowerBound = this.shadowRoot.getElementById('lower-bound');
+    this._upperBound = this.shadowRoot.getElementById('upper-bound');
+    this._calculateBtn = this.shadowRoot.getElementById('calculate-btn');
+    this._expressionError = this.shadowRoot.getElementById('expression-error');
+
+    this._segmentBtns.forEach(btn => {
+      btn.addEventListener('click', () => this._onTypeChange(btn.dataset.type));
+    });
+
+    this._calculateBtn.addEventListener('click', () => this._onCalculate());
+
+    this._validationTimeout = null;
+    this._expressionInput.addEventListener('input', () => {
+      this._clearError();
+      clearTimeout(this._validationTimeout);
+      const value = this._expressionInput.value.trim();
+      if (value.length > 1) {
+        this._validationTimeout = setTimeout(() => this._validatePreview(value), 500);
+      }
+    });
+
+    // Allow Enter key to calculate
+    this._expressionInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') this._onCalculate();
+    });
+
+    this._listenForThemeChanges();
+  }
+
+  _listenForThemeChanges() {
+    const observer = new MutationObserver(() => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      this.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) this.setAttribute('data-theme', 'dark');
+  }
+
+  _onTypeChange(type) {
+    if (type === this._type) return;
+    this._type = type;
+
+    this._segmentBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.type === type);
+    });
+
+    if (type === 'definite') {
+      this._boundsRow.classList.remove('hidden');
+    } else {
+      this._boundsRow.classList.add('hidden');
+    }
+
+    this._clearError();
+  }
+
+  /** Real-time preview validation - shows green/red border */
+  _validatePreview(expression) {
+    try {
+      if (typeof nerdamer === 'undefined') return;
+      // Quick preprocessing
+      let expr = expression
+        .replace(/sen\s*\(/gi, 'sin(')
+        .replace(/ln\s*\(/g, 'log(')
+        .replace(/π/g, 'pi')
+        .replace(/√\s*\(([^)]+)\)/g, '($1)^(1/2)')
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/');
+      nerdamer(expr);
+      this._expressionInput.style.borderColor = '#10b981';
+      this._expressionError.textContent = '✓ Función válida';
+      this._expressionError.style.color = '#10b981';
+    } catch {
+      this._expressionInput.style.borderColor = '#f59e0b';
+      this._expressionError.textContent = '⚠ Formato no reconocido aún';
+      this._expressionError.style.color = '#f59e0b';
+    }
+  }
+
+  _validate() {
+    const expression = this._expressionInput.value.trim();
+
+    if (!expression) {
+      this._showError('Ingresá una función para integrar.');
+      return null;
+    }
+
+    if (this._type === 'definite') {
+      const lower = this._lowerBound.value.trim();
+      const upper = this._upperBound.value.trim();
+
+      if (lower === '' || upper === '') {
+        this._showError('Definí los límites inferior y superior.');
+        return null;
+      }
+
+      const lowerNum = parseFloat(lower);
+      const upperNum = parseFloat(upper);
+
+      if (isNaN(lowerNum) || isNaN(upperNum)) {
+        this._showError('Los límites deben ser números válidos.');
+        return null;
+      }
+
+      return {
+        expression,
+        type: this._type,
+        lowerBound: lowerNum,
+        upperBound: upperNum,
+        variable: this._variable
+      };
+    }
+
+    return {
+      expression,
+      type: this._type,
+      lowerBound: null,
+      upperBound: null,
+      variable: this._variable
+    };
+  }
+
+  _onCalculate() {
+    this._clearError();
+    const data = this._validate();
+    if (!data) return;
+
+    eventBus.emit('integral-calculate', data);
+  }
+
+  _showError(message) {
+    this._expressionError.textContent = message;
+    this._expressionInput.style.borderColor = 'var(--danger)';
+  }
+
+  _clearError() {
+    this._expressionError.textContent = '';
+    this._expressionError.style.color = '';
+    this._expressionInput.style.borderColor = '';
+  }
+
+  get type() {
+    return this._type;
+  }
+
+  set type(value) {
+    if (value === 'definite' || value === 'indefinite') {
+      this._onTypeChange(value);
+    }
+  }
+
+  get expression() {
+    return this._expressionInput.value.trim();
+  }
+
+  set expression(value) {
+    this._expressionInput.value = value;
+  }
+
+  reset() {
+    this._expressionInput.value = '';
+    this._lowerBound.value = '';
+    this._upperBound.value = '';
+    this._onTypeChange('indefinite');
+    this._clearError();
+  }
+}
+
+customElements.define('integral-input', IntegralInput);

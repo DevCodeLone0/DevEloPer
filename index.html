@@ -10,29 +10,70 @@
   <meta name="apple-mobile-web-app-title" content="Hidraulicalc">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
-  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💧</text></svg>">
   <link rel="stylesheet" href="css/styles.css">
   <title>Hidraulicalc - Cálculo de Volumen Hidráulico</title>
 </head>
 <body>
   <app-header></app-header>
-  
+
+  <nav class="app-nav">
+    <button class="nav-btn active" data-section="hydraulic">
+      <span class="nav-icon">🔧</span>
+      <span class="nav-label">Hidráulica</span>
+    </button>
+    <button class="nav-btn" data-section="calculus">
+      <span class="nav-icon">📐</span>
+      <span class="nav-label">Cálculo Integral</span>
+    </button>
+  </nav>
+
   <main>
-    <section class="fade-in fade-in-delay-1">
-      <structure-selector></structure-selector>
+    <section id="hydraulic-section" class="app-section active">
+      <section class="fade-in fade-in-delay-1">
+        <structure-selector></structure-selector>
+      </section>
+
+      <section class="fade-in fade-in-delay-2">
+        <dimension-form></dimension-form>
+      </section>
+
+      <section class="fade-in fade-in-delay-3">
+        <result-card></result-card>
+      </section>
     </section>
-    
-    <section class="fade-in fade-in-delay-2">
-      <dimension-form></dimension-form>
-    </section>
-    
-    <section class="fade-in fade-in-delay-3">
-      <result-card></result-card>
+
+    <section id="calculus-section" class="app-section">
+      <integral-calculator>
+        <integral-input></integral-input>
+        <integral-graph></integral-graph>
+        <integral-steps></integral-steps>
+      </integral-calculator>
     </section>
   </main>
   
   <history-panel></history-panel>
   
+  <!-- Librerías de cálculo integral -->
+  <script src="lib/nerdamer-all.min.js"></script>
+  <script>
+    // Verificar carga de nerdamer
+    console.log('[Nerdamer] Cargado:', typeof nerdamer);
+    console.log('[Nerdamer] Funciones disponibles:', Object.keys(nerdamer).slice(0, 20));
+  </script>
+  <script src="lib/function-plot.js"></script>
+
+  <!-- Módulo de cálculo integral -->
+  <script src="js/math/integral-engine.js" type="module"></script>
+  <script src="js/math/step-solver.js" type="module"></script>
+  <script src="js/math/function-grapher.js" type="module"></script>
+
+  <!-- Componentes de cálculo integral -->
+  <script src="js/components/integral-input.js" type="module"></script>
+  <script src="js/components/integral-graph.js" type="module"></script>
+  <script src="js/components/integral-steps.js" type="module"></script>
+  <script src="js/components/integral-calculator.js" type="module"></script>
+
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
