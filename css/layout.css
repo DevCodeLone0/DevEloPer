@@ -1,62 +1,81 @@
 /* =============================================
-   Layout - Structural Styles
+   Layout - Structural Styles - Premium Design
    ============================================= */
 
-/* Header */
+/* =============================================
+   HEADER
+   ============================================= */
+
 app-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 100;
+  z-index: var(--z-fixed);
   width: 100%;
 }
 
-/* Main content area */
+/* =============================================
+   MAIN CONTENT
+   ============================================= */
+
 main {
   padding-top: 120px;
-  padding-bottom: 2rem;
+  padding-bottom: var(--space-8);
   max-width: 600px;
   margin: 0 auto;
   width: 100%;
   min-height: calc(100vh - 120px);
 }
 
-/* Navigation */
+/* =============================================
+   NAVIGATION - Premium
+   ============================================= */
+
 .app-nav {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  padding: 12px 20px;
-  background: var(--bg-secondary, #f3f4f6);
-  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-border);
   position: fixed;
   top: 64px;
   left: 0;
   right: 0;
-  z-index: 99;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  z-index: var(--z-sticky);
+  box-shadow: var(--shadow-glass);
   width: 100%;
-  gap: 10px;
 }
 
 .nav-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
   border: 2px solid transparent;
-  border-radius: 12px;
-  background: var(--bg-primary, #ffffff);
-  color: var(--text-primary, #1f2937);
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
+  border-radius: var(--radius-lg);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   position: relative;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-primary);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+  z-index: 0;
 }
 
 .nav-btn::after {
@@ -66,16 +85,19 @@ main {
   left: 50%;
   width: 0;
   height: 3px;
-  background: linear-gradient(135deg, #4F46E5, #7C3AED);
-  border-radius: 3px;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-full);
   transform: translateX(-50%);
-  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: width var(--transition-smooth);
 }
 
 .nav-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  background: var(--bg-hover);
+  box-shadow: var(--shadow-card);
+}
+
+.nav-btn:hover::before {
+  opacity: 0.05;
 }
 
 .nav-btn:hover::after {
@@ -83,10 +105,14 @@ main {
 }
 
 .nav-btn.active {
-  background: linear-gradient(135deg, #4F46E5, #7C3AED);
-  color: white;
+  background: var(--gradient-primary);
+  color: var(--text-inverse);
   border-color: transparent;
-  box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+  box-shadow: var(--shadow-glow-md), var(--shadow-lg);
+}
+
+.nav-btn.active::before {
+  opacity: 0;
 }
 
 .nav-btn.active::after {
@@ -96,18 +122,29 @@ main {
 
 .nav-btn.active:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.45);
+  box-shadow: var(--shadow-glow-lg);
+}
+
+.nav-btn span {
+  position: relative;
+  z-index: 1;
 }
 
 .nav-icon {
   font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* Sections */
+/* =============================================
+   SECTIONS
+   ============================================= */
+
 .app-section {
   opacity: 0;
   transform: translateY(8px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transition: opacity var(--transition-slow), transform var(--transition-slow);
 }
 
 .app-section.active {
@@ -116,102 +153,229 @@ main {
   animation: sectionFadeIn 0.4s ease forwards;
 }
 
-/* Calculus container */
+/* =============================================
+   CALCULUS CONTAINER - Premium Card
+   ============================================= */
+
 .calculus-container {
-  background: var(--bg-primary);
-  border-radius: 20px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-  padding: 24px;
-  margin-bottom: 20px;
-  transition: box-shadow 0.3s ease;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-glass);
+  padding: var(--space-6);
+  margin-bottom: var(--space-5);
+  transition: all var(--transition-smooth);
   animation: cardEntrance 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .calculus-container:hover {
-  box-shadow: 0 6px 32px rgba(0, 0, 0, 0.09);
+  box-shadow: var(--shadow-glass-hover);
+  transform: translateY(-2px);
 }
 
-/* Integral calculator layout */
+/* =============================================
+   INTEGRAL CALCULATOR LAYOUT
+   ============================================= */
+
 .integral-calculator {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 20px;
+  padding: var(--space-5);
 }
 
 .integral-results {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin-top: 20px;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
 }
 
-/* Result summary */
+/* =============================================
+   RESULT SUMMARY - Premium
+   ============================================= */
+
 .result-summary {
-  background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(124, 58, 237, 0.1));
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(79, 70, 229, 0.2);
-  border-radius: 16px;
-  padding: 24px;
-  margin: 20px 0;
+  background: var(--gradient-surface);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  margin: var(--space-5) 0;
   text-align: center;
   animation: slideUpSmooth 0.5s ease;
+  box-shadow: var(--shadow-glass);
 }
 
 .result-summary .integral-expr {
-  font-family: 'Courier New', monospace;
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text-primary, #1f2937);
-  margin-bottom: 12px;
+  font-family: var(--font-sans);
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  margin-bottom: var(--space-3);
+  letter-spacing: -0.01em;
 }
 
 .result-summary .integral-result {
   font-size: 28px;
-  font-weight: 700;
-  background: linear-gradient(135deg, #4F46E5, #7C3AED);
+  font-weight: var(--font-bold);
+  background: var(--gradient-primary);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .result-summary .integral-result-numeric {
-  font-size: 16px;
-  color: var(--text-secondary, #6b7280);
-  margin-top: 4px;
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  margin-top: var(--space-1);
 }
 
 .result-summary.error {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1));
-  border-color: rgba(239, 68, 68, 0.3);
+  background: var(--danger-light);
+  border-color: var(--danger);
 }
 
 .result-summary.error .integral-result {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
+  background: linear-gradient(135deg, var(--danger), #dc2626);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Loading */
+/* =============================================
+   LOADING STATES
+   ============================================= */
+
 .loading-spinner {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px;
-  gap: 16px;
+  padding: var(--space-10);
+  gap: var(--space-4);
 }
 
 .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid var(--border-color, #e5e7eb);
-  border-top-color: #4F46E5;
-  border-radius: 50%;
+  border: 3px solid var(--border-light);
+  border-top-color: var(--primary-500);
+  border-radius: var(--radius-full);
   animation: spin 0.8s linear infinite;
 }
 
-/* Page animation */
+/* Premium spinner with gradient */
+.spinner-premium {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--glass-border);
+  border-top-color: var(--primary-500);
+  border-radius: var(--radius-full);
+  animation: spin 0.8s linear infinite;
+  box-shadow: var(--shadow-glow-sm);
+}
+
+/* =============================================
+   PAGE ANIMATION
+   ============================================= */
+
 body {
   animation: pageLoad 0.5s ease forwards;
+}
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+
+@media (max-width: 768px) {
+  .integral-results {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+  
+  .result-summary {
+    padding: var(--space-5);
+  }
+  
+  .result-summary .integral-result {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+  
+  .app-nav {
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
+  }
+  
+  .nav-btn {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-xs);
+    border-radius: var(--radius-md);
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .nav-icon {
+    font-size: 16px;
+  }
+  
+  .calculus-container {
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+  }
+  
+  .integral-results {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+}
+
+/* =============================================
+   DARK MODE OVERRIDES
+   ============================================= */
+
+[data-theme="dark"] .app-nav {
+  background: var(--glass-bg);
+  border-bottom-color: var(--glass-border-light);
+  box-shadow: var(--shadow-glass);
+}
+
+[data-theme="dark"] .nav-btn {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .nav-btn::after {
+  background: linear-gradient(135deg, var(--primary-400), var(--accent-400));
+}
+
+[data-theme="dark"] .nav-btn:hover {
+  background: var(--bg-tertiary);
+  box-shadow: var(--shadow-card);
+}
+
+[data-theme="dark"] .nav-btn.active {
+  box-shadow: var(--shadow-glow-md), var(--shadow-lg);
+}
+
+[data-theme="dark"] .result-summary {
+  background: var(--glass-bg);
+}
+
+[data-theme="dark"] .calculus-container {
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-glass);
+}
+
+[data-theme="dark"] .calculus-container:hover {
+  box-shadow: var(--shadow-glass-hover);
 }

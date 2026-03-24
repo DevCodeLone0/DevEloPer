@@ -8,28 +8,28 @@ template.innerHTML = `
   :host {
     display: block;
     --bg-primary: #ffffff;
-    --bg-secondary: #f3f4f6;
-    --bg-glass: rgba(255, 255, 255, 0.7);
+    --bg-secondary: #f8fafc;
+    --bg-glass: rgba(255, 255, 255, 0.75);
     --bg-glass-border: rgba(255, 255, 255, 0.3);
-    --border: #e2e8f0;
-    --text-primary: #1f2937;
-    --text-secondary: #64748b;
-    --accent-color: #4F46E5;
-    --accent-light: rgba(79, 70, 229, 0.08);
+    --border-light: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --accent-color: #3b82f6;
+    --accent-light: rgba(59, 130, 246, 0.1);
     --danger: #ef4444;
     --success: #10b981;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
   :host([data-theme="dark"]) {
-    --bg-primary: #1f2937;
-    --bg-secondary: #374151;
-    --bg-glass: rgba(31, 41, 55, 0.75);
-    --bg-glass-border: rgba(75, 85, 99, 0.3);
-    --border: #4b5563;
-    --text-primary: #f9fafb;
-    --text-secondary: #9ca3af;
-    --accent-light: rgba(79, 70, 229, 0.15);
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-glass: rgba(15, 23, 42, 0.75);
+    --bg-glass-border: rgba(255, 255, 255, 0.08);
+    --border-light: #334155;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --accent-light: rgba(59, 130, 246, 0.15);
   }
 
   .integral-calculator {
@@ -46,7 +46,7 @@ template.innerHTML = `
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--bg-glass-border);
-    border-radius: 16px;
+    border-radius: 20px;
     padding: 1.5rem 2rem;
     text-align: center;
     opacity: 0;
@@ -57,6 +57,7 @@ template.innerHTML = `
     padding-top: 0;
     padding-bottom: 0;
     margin: 0;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
   }
 
   .result-summary.visible {
@@ -64,6 +65,7 @@ template.innerHTML = `
     transform: translateY(0);
     max-height: 300px;
     padding: 1.5rem 2rem;
+    margin: 1rem 0;
   }
 
   .result-summary.error {
@@ -84,6 +86,10 @@ template.innerHTML = `
     color: var(--text-primary);
     word-break: break-word;
     font-family: 'KaTeX_Main', 'Times New Roman', 'Courier New', monospace;
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 
   .result-badge {
@@ -98,7 +104,7 @@ template.innerHTML = `
   }
 
   .result-badge.indefinite {
-    background: linear-gradient(135deg, rgba(79, 70, 229, 0.15), rgba(124, 58, 237, 0.15));
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.15));
     color: var(--accent-color);
   }
 
@@ -135,12 +141,13 @@ template.innerHTML = `
   }
 
   .loading-spinner {
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--border);
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--border-light);
     border-top-color: var(--accent-color);
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
   }
 
   @keyframes spin {
@@ -326,16 +333,8 @@ class IntegralCalculator extends HTMLElement {
         return [lowerBound - pad, upperBound + pad];
       }
 
-      // Para integrales indefinidas, usar un dominio fijo predefinido
-      // Esto evita problemas con funciones que crecen infinitamente
       return [-10, 10];
     } catch (err) {
-      // En caso de error, devolver dominio por defecto
-      return [-10, 10];
-    }
-  }
-      return [minY - range * 0.2, maxY + range * 0.2];
-    } catch {
       return [-10, 10];
     }
   }

@@ -7,11 +7,14 @@ template.innerHTML = `
   <style>
     :host { display: block; }
     .form-container {
-      background: var(--bg-primary);
+      background: var(--glass-bg, rgba(255, 255, 255, 0.7));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.3));
       border-radius: 20px;
       padding: 1.5rem;
       margin: 0 1rem;
-      border: 1px solid var(--border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
     }
     .form-header {
       display: flex;
@@ -19,20 +22,20 @@ template.innerHTML = `
       gap: 0.5rem;
       margin-bottom: 1.25rem;
       padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-light, #e2e8f0);
     }
     .form-icon { font-size: 1.25rem; }
     .form-title {
       font-size: 1rem;
       font-weight: 600;
-      color: var(--text-primary);
+      color: var(--text-primary, #0f172a);
     }
     .form-body { display: flex; flex-direction: column; gap: 1rem; }
     .input-group { display: flex; flex-direction: column; gap: 0.375rem; }
     .input-label {
       font-size: 0.875rem;
       font-weight: 500;
-      color: var(--text-secondary);
+      color: var(--text-secondary, #64748b);
       display: flex;
       align-items: center;
       gap: 0.375rem;
@@ -43,28 +46,39 @@ template.innerHTML = `
       width: 100%;
       padding: 0.875rem 1rem;
       padding-right: 3.5rem;
-      border: 2px solid var(--border);
+      border: 2px solid var(--border-light, #e2e8f0);
       border-radius: 12px;
       font-size: 1rem;
-      background: var(--bg-secondary);
-      color: var(--text-primary);
+      background: var(--bg-secondary, #f8fafc);
+      color: var(--text-primary, #0f172a);
       transition: all 0.2s ease;
       box-sizing: border-box;
     }
+    .input-field::placeholder {
+      color: var(--text-tertiary, #94a3b8);
+    }
     .input-field:focus {
       outline: none;
-      border-color: #0ea5e9;
-      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15), 0 0 0 1px #3b82f6;
+      background: var(--bg-primary, #ffffff);
     }
-    .input-field.error { border-color: #ef4444; }
+    .input-field.error {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+    .input-field.error:focus {
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15), 0 0 0 1px #ef4444;
+    }
     .input-unit {
       position: absolute;
       right: 1rem;
       top: 50%;
       transform: translateY(-50%);
       font-size: 0.875rem;
-      color: var(--text-tertiary);
+      color: var(--text-tertiary, #94a3b8);
       pointer-events: none;
+      font-weight: 500;
     }
     .error-message {
       font-size: 0.75rem;
@@ -74,7 +88,7 @@ template.innerHTML = `
     .btn-calculate {
       margin-top: 0.5rem;
       padding: 1rem;
-      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
       color: white;
       border: none;
       border-radius: 12px;
@@ -86,12 +100,25 @@ template.innerHTML = `
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-calculate::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, transparent 50%);
+      pointer-events: none;
     }
     .btn-calculate:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2), 0 6px 20px rgba(59, 130, 246, 0.4);
     }
-    .btn-calculate:active { transform: translateY(0); }
+    .btn-calculate:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
   </style>
   <div class="form-container">
     <div class="form-header">
